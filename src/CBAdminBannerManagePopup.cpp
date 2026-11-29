@@ -50,8 +50,8 @@ bool CBAdminBannerManagePopup::init(matjson::Value const& bannerData) {
     m_descInput->setPosition({0, startY - gap - 20.f});
     m_descInput->setString(desc);
     m_descInput->setCommonFilter(CommonFilter::Any);
-    m_descInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_descInput->setLabel("Banner Description");
+    m_descInput->getCaptionLabel()->setFont("goldFont.fnt");
     menu->addChild(m_descInput);
 
     // Price

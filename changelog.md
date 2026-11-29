@@ -1,3 +1,7 @@
+## v1.0.2
+
+- Fixed crash when tries to change the font of a label before creating it
+
 ## v1.0.1
 
 - Fixed Memory Leaked when loading/unloading banners
