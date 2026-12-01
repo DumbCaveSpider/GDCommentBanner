@@ -235,7 +235,7 @@ void CBYourBannersPopup::fetchBanners() {
 
                 // image changes paid no submission fee, so only new submissions can be refunded
                 if (isPending && !isResubmission) {
-                    auto refundBtn = Button::createWithNode(ButtonSprite::create("Refund"), [retainedSelf, id](Button* sender) {
+                    auto refundBtn = Button::createWithNode(ButtonSprite::create("Refund", 100.f, true, "goldFont.fnt", "GJ_button_01.png", .0f, 1.f), [retainedSelf, id](Button* sender) {
                         retainedSelf->onRefund(sender);
                     });
                     refundBtn->setTag(id);

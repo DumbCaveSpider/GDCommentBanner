@@ -1,6 +1,7 @@
 ## v1.0.2
 
 - Fixed crash when tries to change the font of a label before creating it
+- Fixed the Refund button not consistent with the other buttons in the Your Banners Popup
 
 ## v1.0.1
 
