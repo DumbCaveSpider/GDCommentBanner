@@ -79,31 +79,32 @@ bool CBSubmitBannerPopup::init(bool isLocal, bool isEdit, CBEditBannerData const
     this->updateFileLabel();
 
     // Name
-    m_nameInput = TextInput::create(300.f, "Banner Name");
+    bool showPriceRow = !m_isLocal && (!m_isEdit || m_editData.isLimited);
+    m_nameInput = TextInput::create(showPriceRow ? 130.f : 300.f, "Banner Name");
     m_nameInput->setLabel("Banner Name");
     m_nameInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_nameInput->setCommonFilter(CommonFilter::Name);
-    m_buttonMenu->addChildAtPosition(m_nameInput, Anchor::Center, {0.f, 25.f});
+    m_buttonMenu->addChildAtPosition(m_nameInput, Anchor::Center, {showPriceRow ? -85.f : 0.f, 25.f});
 
     // Description
-    m_descInput = TextInput::create(300.f, "Description");
+    m_descInput = TextInput::createMultiline({300.f, 70.f}, "Description", "chatFont.fnt");
     m_descInput->setLabel("Description");
     m_descInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_descInput->setCommonFilter(CommonFilter::Any);
-    m_buttonMenu->addChildAtPosition(m_descInput, Anchor::Center, {0.f, -20.f});
+    m_buttonMenu->addChildAtPosition(m_descInput, Anchor::Center, {0.f, -40.f});
 
     // Price & Limited row
     auto row1 = CCMenu::create();
-    row1->setContentSize({300.f, 30.f});
-    row1->setLayout(RowLayout::create()->setGap(10.f)->setAutoScale(false));
+    row1->setContentSize({160.f, 30.f});
+    row1->setLayout(RowLayout::create()->setGap(10.f)->setAutoScale(false)->setAxisAlignment(AxisAlignment::Start));
 
-    m_priceInput = TextInput::create(100.f, "Price");
+    m_priceInput = TextInput::create(75.f, "Price");
     m_priceInput->setLabel("Price");
     m_priceInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_priceInput->setCommonFilter(CommonFilter::Int);
     row1->addChild(m_priceInput);
 
-    m_amountInput = TextInput::create(100.f, "Amount");
+    m_amountInput = TextInput::create(75.f, "Amount");
     m_amountInput->setLabel("Amount");
     m_amountInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_amountInput->setCommonFilter(CommonFilter::Int);
@@ -112,7 +113,7 @@ bool CBSubmitBannerPopup::init(bool isLocal, bool isEdit, CBEditBannerData const
     row1->addChild(m_amountInput);
     row1->updateLayout();
 
-    m_buttonMenu->addChildAtPosition(row1, Anchor::Center, {0.f, -65.f}, {0.5, 0.5});
+    m_buttonMenu->addChildAtPosition(row1, Anchor::Center, {70.f, 25.f}, {0.5, 0.5});
 
     auto costRow = CCMenu::create();
     costRow->setContentSize({300.f, 20.f});

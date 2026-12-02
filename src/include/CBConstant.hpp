@@ -122,7 +122,8 @@ namespace comment {
         return std::min(0.30f, 0.05f + (equippedCount / 5.f) * 0.05f);
     }
 
-    inline CCNode* createStat(char const* frameName, std::string const& text, ccColor3B color) {
+    inline CCNode* createStat(char const* frameName, std::string const& text, ccColor3B color,
+        char const* title, char const* description) {
         auto node = CCNode::create();
         node->setAnchorPoint({0.f, 0.5f});
         node->setContentSize({0.f, 14.f});
@@ -131,7 +132,10 @@ namespace comment {
         auto icon = CCSprite::createWithSpriteFrameName(frameName);
         if (icon) {
             icon->setScale(12.f / std::max(icon->getContentHeight(), 1.f));
-            node->addChild(icon);
+            auto iconButton = Button::createWithNode(icon, [title, description](Button*) {
+                FLAlertLayer::create(title, description, "OK")->show();
+            });
+            if (iconButton) node->addChild(iconButton);
         }
 
         auto label = Label::create(text.c_str(), "bigFont.fnt");

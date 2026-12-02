@@ -26,7 +26,7 @@ namespace comment {
 
         auto bgColor = compact ? ccColor3B{156, 85, 42} : ccColor3B{161, 88, 44};
         auto bgLayer = CCLayerColor::create({bgColor.r, bgColor.g, bgColor.b, 255}, width, height);
-        clip->addChild(bgLayer, -2);
+        clip->addChild(bgLayer, -1);
 
         bool useNonCompact = !compact && !nonCompactImageUrl.empty();
         if (!imageUrl.empty() || useNonCompact) {
@@ -34,7 +34,7 @@ namespace comment {
             if (auto banner = createBannerNode(useNonCompact ? nonCompactImageUrl : imageUrl, size, priorityLoad, fit)) {
                 banner->setPosition(size / 2.f);
                 bgLayer->setOpacity(100);
-                clip->addChild(banner, -1);
+                clip->addChild(banner, -2);
             }
         }
 

@@ -1,3 +1,10 @@
+## v1.0.3
+
+- Re-added [Badgified API](mod:dasshu.badgified) support
+- Stats Icon are clickable and shows what the stats are for
+- Fixed the missing Supporter Badge on the User Cell
+- Added Multiline support on Description TextInput on the Submit/Edit Banner Popup
+
 ## v1.0.2
 
 - Fixed crash when tries to change the font of a label before creating it

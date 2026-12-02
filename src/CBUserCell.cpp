@@ -47,12 +47,26 @@ CCNode* CBUserCell::createStatsNode(CBUserData const& data, bool showSalesCount)
             ->setAutoGrowAxis(0.f)
             ->setAxisAlignment(AxisAlignment::Center));
 
-    row->addChild(comment::createStat("CB_amethyst_001.png"_spr, GameToolbox::pointsToString(data.amethyst), {255, 255, 255}));
-    row->addChild(comment::createStat("particle_337_001.png", fmt::format("+{}/mo", GameToolbox::pointsToString(data.monthlyEarnings)), {100, 255, 100}));
+    row->addChild(comment::createStat(
+        "CB_amethyst_001.png"_spr,
+        GameToolbox::pointsToString(data.amethyst),
+        {255, 255, 255},
+        "Amethyst",
+        "The user's current Amethyst balance."));
+    row->addChild(comment::createStat(
+        "particle_337_001.png",
+        fmt::format("+{}/mo", GameToolbox::pointsToString(data.monthlyEarnings)),
+        {100, 255, 100},
+        "Monthly earnings",
+        "Estimated Amethyst this user is expected to earn in the next monthly payout from their approved banners."));
     row->addChild(comment::createStat("particle_336_001.png",
         showSalesCount ? fmt::format("{} Sales", GameToolbox::pointsToString(data.totalSales))
                        : GameToolbox::pointsToString(data.totalEarned),
-        {150, 255, 150}));
+        {150, 255, 150},
+        showSalesCount ? "Banner sales" : "Total earned",
+        showSalesCount
+            ? "The number of purchases made for this user's banners."
+            : "The total Amethyst this user has earned from banner sales."));
 
     row->updateLayout();
     return row;
@@ -79,7 +93,7 @@ CCNode* CBUserCell::createBadges(CBUserData const& data, float height) {
     if (data.isStaff)
         badges.push_back({"CB_staff_badge.png"_spr, "Staff", "<cg>Staff</c> of the <cp>Comment Banners</c>.\nStaff help review and approve community-submitted banners."});
     if (data.isSupporter)
-        badges.push_back({"CB_supporter_badge.png"_spr, "Supporter", "<cd>Supporter</c> of <cp>Comment Banners</c>.\nSupporters receive <cg>exclusive</c> perks, such as the ability to submit banners and access supporter-only banners."});
+        badges.push_back({"CB_supporter_badge.png"_spr, "Supporter", "<cd>Supporter</c> of <cp>Comment Banners</c>.\nSupporters receive <cg>exclusive</c> perks, such as the ability to edit/delete their own banners and access supporter-only banners."});
     if (badges.empty()) return nullptr;
 
     auto row = CCMenu::create();
@@ -148,10 +162,10 @@ bool CBUserCell::init(CBUserData const& data, float width, CBUserCellOptions opt
     float rightEdge = width - 10.f;
     if (m_options.onManage) {
         auto onManage = m_options.onManage;
-        auto manageBtn = Button::createWithNode(
-            CircleButtonSprite::createWithSpriteFrameName("followBtnOff_001.png", 1.f, CircleBaseColor::Blue),
+        auto manageBtn = Button::createWithSpriteFrameName(
+            "GJ_optionsBtn_001.png",
             [onManage](Button*) { onManage(); });
-        manageBtn->setScale(0.75f);
+        manageBtn->setScale(0.65f);
         manageBtn->setPosition({width - 22.f, kCellHeight / 2.f});
         menu->addChild(manageBtn);
         rightEdge = width - 42.f;
@@ -183,12 +197,12 @@ bool CBUserCell::init(CBUserData const& data, float width, CBUserCellOptions opt
     }
 
     if (m_options.showRole) {
-        std::string role = m_data.isAdmin ? "Admin" : (m_data.isStaff ? "Staff" : "User");
+        std::string role = m_data.isAdmin ? "Admin" : (m_data.isStaff ? "Staff" : (m_data.isSupporter ? "Supporter" : "User"));
         auto roleLabel = Label::create(role.c_str(), "chatFont.fnt");
         roleLabel->setScale(0.4f);
         roleLabel->setAnchorPoint({0.f, 0.5f});
         roleLabel->setPosition({nameRight, kNameY - 1.f});
-        roleLabel->setColor(m_data.isAdmin ? ccColor3B{255, 100, 100} : (m_data.isStaff ? ccColor3B{100, 255, 100} : ccColor3B{200, 200, 200}));
+        roleLabel->setColor(m_data.isAdmin ? ccColor3B{255, 100, 100} : (m_data.isStaff ? ccColor3B{100, 255, 100} : (m_data.isSupporter ? ccColor3B{255, 150, 255} : ccColor3B{200, 200, 200})));
         this->addChild(roleLabel, 1);
     }
 

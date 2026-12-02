@@ -8,13 +8,14 @@
 	},
 	"id": "arcticwoof.comment_banners",
 	"name": "Comment Banners",
-	"version": "v1.0.2",
+	"version": "v1.0.3",
 	"developer": "ArcticWoof",
 	"description": "Community-run, Custom banners for comments.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3",
 		"prevter.imageplus": ">=v1.0.0",
-		"dankmeme.argon": ">=2.0.0-beta.1"
+		"dankmeme.argon": ">=2.0.0-beta.1",
+		"dasshu.badgified": ">=v1.0.0"
 	},
 	"resources": {
 		"spritesheets": {

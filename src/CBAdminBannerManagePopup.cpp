@@ -37,8 +37,8 @@ bool CBAdminBannerManagePopup::init(matjson::Value const& bannerData) {
     float gap = 45.f;
 
     // Name
-    m_nameInput = TextInput::create(300.f, "Banner Name");
-    m_nameInput->setPosition({0, startY - 20.f});
+    m_nameInput = TextInput::create(130.f, "Banner Name");
+    m_nameInput->setPosition({-85.f, startY - 20.f});
     m_nameInput->setString(name);
     m_nameInput->setCommonFilter(CommonFilter::Name);
     m_nameInput->setLabel("Banner Name");
@@ -46,8 +46,8 @@ bool CBAdminBannerManagePopup::init(matjson::Value const& bannerData) {
     menu->addChild(m_nameInput);
 
     // Description
-    m_descInput = TextInput::create(300.f, "Description");
-    m_descInput->setPosition({0, startY - gap - 20.f});
+    m_descInput = TextInput::createMultiline({300.f, 70.f}, "Description", "chatFont.fnt");
+    m_descInput->setPosition({0, startY - gap - 45.f});
     m_descInput->setString(desc);
     m_descInput->setCommonFilter(CommonFilter::Any);
     m_descInput->setLabel("Banner Description");
@@ -55,26 +55,28 @@ bool CBAdminBannerManagePopup::init(matjson::Value const& bannerData) {
     menu->addChild(m_descInput);
 
     // Price
-    m_priceInput = TextInput::create(100.f, "Price");
+    m_priceInput = TextInput::create(75.f, "Price");
     m_priceInput->setCommonFilter(CommonFilter::Int);
     m_priceInput->setLabel("Price");
     m_priceInput->getCaptionLabel()->setFont("goldFont.fnt");
     m_priceInput->setString(numToString(price));
-    menu->addChild(m_priceInput);
+
+    auto priceRow = CCMenu::create();
+    priceRow->setContentSize({160.f, 30.f});
+    priceRow->setLayout(RowLayout::create()->setGap(10.f)->setAutoScale(false)->setAxisAlignment(AxisAlignment::Start));
+    priceRow->addChild(m_priceInput);
 
     if (isLimited) {
-        m_priceInput->setPosition({-60.f, startY - gap * 2 - 20.f});
-
-        m_amountInput = TextInput::create(100.f, "Amount");
-        m_amountInput->setPosition({60.f, startY - gap * 2 - 20.f});
+        m_amountInput = TextInput::create(75.f, "Amount");
         m_amountInput->setCommonFilter(CommonFilter::Int);
         m_amountInput->setLabel("Amount");
         m_amountInput->getCaptionLabel()->setFont("goldFont.fnt");
         m_amountInput->setString(numToString(amount));
-        menu->addChild(m_amountInput);
-    } else {
-        m_priceInput->setPosition({0, startY - gap * 2 - 20.f});
+        priceRow->addChild(m_amountInput);
     }
+    priceRow->updateLayout();
+    priceRow->setPosition({70.f, startY - 20.f});
+    menu->addChild(priceRow);
 
     // Amount info
     std::string amountText = fmt::format("Bought: {}", totalBought);

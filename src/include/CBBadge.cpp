@@ -1,7 +1,5 @@
-
-/*
 #include <Geode/Geode.hpp>
-#include <dasshu.badgified/include/Badgified.hpp>
+#include <dasshu.badgified/Badgified.hpp>
 #include "CBConstant.hpp"
 #include <unordered_map>
 #include <vector>
@@ -11,16 +9,18 @@ using namespace geode::prelude;
 struct RoleCache {
     bool isAdmin = false;
     bool isStaff = false;
+    bool isSupporter = false;
 };
 static std::unordered_map<int, RoleCache> s_roleCache;
 
 struct PendingBadge {
     dasshu::badgified::Badge badge;
     bool isAdminBadge;
+    bool isSupporterBadge;
 };
 static std::unordered_map<int, std::vector<PendingBadge>> s_pendingBadges;
 
-void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge) {
+void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge, bool isSupporterBadge = false) {
     if (!badge.user || !badge.target) return;
     int targetAccountId = badge.user->m_accountID;
     if (targetAccountId <= 0) return;
@@ -29,7 +29,9 @@ void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge)
         auto const& roles = s_roleCache[targetAccountId];
         if (isAdminBadge && roles.isAdmin) {
             dasshu::badgified::showBadge(badge, CCSprite::createWithSpriteFrameName("CB_admin_badge.png"_spr));
-        } else if (!isAdminBadge && roles.isStaff) {
+        } else if (isSupporterBadge && roles.isSupporter) {
+            dasshu::badgified::showBadge(badge, CCSprite::createWithSpriteFrameName("CB_supporter_badge.png"_spr));
+        } else if (!isAdminBadge && !isSupporterBadge && roles.isStaff) {
             dasshu::badgified::showBadge(badge, CCSprite::createWithSpriteFrameName("CB_staff_badge.png"_spr));
         }
         return;
@@ -39,7 +41,7 @@ void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge)
     if (accountId <= 0) return;
 
     bool alreadyPending = s_pendingBadges.contains(targetAccountId);
-    s_pendingBadges[targetAccountId].push_back({badge, isAdminBadge});
+    s_pendingBadges[targetAccountId].push_back({badge, isAdminBadge, isSupporterBadge});
     if (alreadyPending) return;
 
     arc::spawn([targetAccountId, accountId]() -> arc::Future<> {
@@ -74,6 +76,7 @@ void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge)
         RoleCache roles;
         roles.isAdmin = json["is_admin"].asBool().unwrapOr(false);
         roles.isStaff = json["is_staff"].asBool().unwrapOr(false);
+        roles.isSupporter = json["is_supporter"].asBool().unwrapOr(false);
 
         queueInMainThread([targetAccountId, roles]() {
             s_roleCache[targetAccountId] = roles;
@@ -83,7 +86,9 @@ void checkAndShowBadge(const dasshu::badgified::Badge& badge, bool isAdminBadge)
                     if (!b.user || !b.target) continue;
                     if (item.isAdminBadge && roles.isAdmin) {
                         dasshu::badgified::showBadge(b, CCSprite::createWithSpriteFrameName("CB_admin_badge.png"_spr));
-                    } else if (!item.isAdminBadge && roles.isStaff) {
+                    } else if (item.isSupporterBadge && roles.isSupporter) {
+                        dasshu::badgified::showBadge(b, CCSprite::createWithSpriteFrameName("CB_supporter_badge.png"_spr));
+                    } else if (!item.isAdminBadge && !item.isSupporterBadge && roles.isStaff) {
                         dasshu::badgified::showBadge(b, CCSprite::createWithSpriteFrameName("CB_staff_badge.png"_spr));
                     }
                 }
@@ -110,6 +115,12 @@ $execute {
             [](const dasshu::badgified::Badge& badge) {
                 checkAndShowBadge(badge, false);
             });
+        dasshu::badgified::registerBadge(
+            "cb-creator"_spr,
+            "Comment Banners Supporter",
+            "This user is a <cd>Supporter</c> of <cp>Comment Banners</c>.\nSupporters receive <cg>exclusive</c> perks, such as the ability to edit/delete their own banners and access supporter-only banners.",
+            [](const dasshu::badgified::Badge& badge) {
+                checkAndShowBadge(badge, false, true);
+            });
     });
 }
-*/
