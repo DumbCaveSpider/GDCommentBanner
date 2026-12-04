@@ -10,7 +10,7 @@
 #include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/ThreadViewPopup.hpp>
-#include "../CBAmethystRewardLayer.hpp"
+#include <arcticwoof.currency-reward-api/API.hpp>
 #include "../CBShopLayer.hpp"
 #include "../include/CBConstant.hpp"
 #include "../include/CBLocalBanner.hpp"
@@ -246,6 +246,10 @@ static void setupCommentSprite(CommentCell* cell, int accountId, comment::Banner
 class $modify(CBPlayLayer, PlayLayer) {
     struct Fields {
         bool m_wasCompletedBefore = false;
+        async::TaskHolder<web::WebResponse> m_submitTask;
+        ~Fields() {
+            m_submitTask.cancel();
+        }
     };
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
@@ -255,19 +259,9 @@ class $modify(CBPlayLayer, PlayLayer) {
         log::debug("completed level for ame? {}", m_fields->m_wasCompletedBefore);
         return true;
     }
-};
 
-class $modify(CBEndLevelLayer, EndLevelLayer) {
-    struct Fields {
-        async::TaskHolder<web::WebResponse> m_submitTask;
-        ~Fields() {
-            m_submitTask.cancel();
-        }
-    };
-
-    void customSetup() override {
-        EndLevelLayer::customSetup();
-
+    void levelComplete() {
+        PlayLayer::levelComplete();
         auto playLayer = PlayLayer::get();
         if (!playLayer) return;
 
@@ -313,8 +307,6 @@ class $modify(CBEndLevelLayer, EndLevelLayer) {
 
         int levelId = level->m_levelID;
 
-        Ref<EndLevelLayer> endLayerRef = this;
-
         m_fields->m_submitTask.spawn(
             [accountId, levelId]() -> arc::Future<web::WebResponse> {
                 auto authResult = co_await comment::argonToken();
@@ -333,13 +325,8 @@ class $modify(CBEndLevelLayer, EndLevelLayer) {
 
                 co_return co_await request.bodyJSON(body).post(fmt::format("{}/submitAmethystReward", comment::baseUrl));
             },
-            [endLayerRef, levelId](web::WebResponse submitResponse) {
+            [levelId, this](web::WebResponse submitResponse) {
                 log::info("Received submitAmethystReward response for level ID: {}", levelId);
-
-                if (!endLayerRef || !endLayerRef->m_mainLayer) {
-                    log::warn("EndLevelLayer has been destroyed or m_mainLayer is invalid");
-                    return;
-                }
 
                 if (!submitResponse.ok()) {
                     log::warn("submitAmethystReward returned non-ok status: {}", submitResponse.code());
@@ -368,51 +355,53 @@ class $modify(CBEndLevelLayer, EndLevelLayer) {
                         return;
                     }
 
-                    // make the amethyst reward pop when u complete the level
-                    auto amethystPop = CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr);
-                    amethystPop->setScale(1.2f);
-                    amethystPop->setPosition({endLayerRef->m_mainLayer->getContentSize().width / 2 + 155,
-                        endLayerRef->m_mainLayer->getContentSize().height / 2 - 85});
-                    amethystPop->setOpacity(0);
-                    amethystPop->setID("cb-amethyst-reward-sprite");
-                    endLayerRef->m_mainLayer->addChild(amethystPop);
+                    arcticwoof::currency::appendCurrency(CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr), current, amethystReward, true, cocos2d::ccColor3B(255, 255, 255), true);
 
-                    auto amethystLabel = Label::create(
-                        fmt::format("+{}", amethystReward).c_str(), "bigFont.fnt");
-                    amethystLabel->setPosition({-5, amethystPop->getContentSize().height / 2});
-                    amethystLabel->setAnchorPoint({1.0f, 0.5f});
-                    amethystLabel->setLimitLabelWidth(80, 1.f, 0.5f);
-                    amethystLabel->setID("cb-amethyst-reward-label");
-                    amethystLabel->setOpacity(0);
-                    amethystPop->addChild(amethystLabel);
+                    // // make the amethyst reward pop when u complete the level
+                    // auto amethystPop = CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr);
+                    // amethystPop->setScale(1.2f);
+                    // amethystPop->setPosition({endLayerRef->m_mainLayer->getContentSize().width / 2 + 155,
+                    //     endLayerRef->m_mainLayer->getContentSize().height / 2 - 85});
+                    // amethystPop->setOpacity(0);
+                    // amethystPop->setID("cb-amethyst-reward-sprite");
+                    // endLayerRef->m_mainLayer->addChild(amethystPop);
 
-                    auto scaleAction = CCScaleBy::create(.6f, .6f);
-                    auto bounceAction = CCEaseBounceOut::create(scaleAction);
-                    auto fadeAction = CCFadeIn::create(0.4f);
-                    auto spawnAction = CCSpawn::createWithTwoActions(bounceAction, fadeAction);
-                    amethystPop->runAction(spawnAction);
+                    // auto amethystLabel = Label::create(
+                    //     fmt::format("+{}", amethystReward).c_str(), "bigFont.fnt");
+                    // amethystLabel->setPosition({-5, amethystPop->getContentSize().height / 2});
+                    // amethystLabel->setAnchorPoint({1.0f, 0.5f});
+                    // amethystLabel->setLimitLabelWidth(80, 1.f, 0.5f);
+                    // amethystLabel->setID("cb-amethyst-reward-label");
+                    // amethystLabel->setOpacity(0);
+                    // amethystPop->addChild(amethystLabel);
 
-                    amethystLabel->runAction(CCFadeIn::create(fadeAction->getDuration()));
+                    // auto scaleAction = CCScaleBy::create(.6f, .6f);
+                    // auto bounceAction = CCEaseBounceOut::create(scaleAction);
+                    // auto fadeAction = CCFadeIn::create(0.4f);
+                    // auto spawnAction = CCSpawn::createWithTwoActions(bounceAction, fadeAction);
+                    // amethystPop->runAction(spawnAction);
 
-                    bool animationEnabled = !Mod::get()->getSettingValue<bool>("disable-reward-animation");
-                    if (animationEnabled && amethystReward > 0) {
-                        auto burstPos = endLayerRef->convertToNodeSpace(
-                            endLayerRef->m_mainLayer->convertToWorldSpace(amethystPop->getPosition()));
-                        auto gdRewardLayer = CBAmethystRewardLayer::findGDRewardLayer(CCDirector::sharedDirector()->getRunningScene());
-                        if (auto rewardLayer = CBAmethystRewardLayer::create(current - amethystReward, amethystReward, burstPos, gdRewardLayer)) {
-                            rewardLayer->setID("cb-amethyst-reward-layer");
-                            endLayerRef->addChild(rewardLayer, 100);
-                            FMODAudioEngine::sharedEngine()->playEffect("secretKey.ogg");
-                        }
-                    } else {
-                        log::info("Reward animation disabled");
-                        Notification::create(
-                            fmt::format("Awarded {} amethyst", GameToolbox::pointsToString(amethystReward)),
-                            CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr),
-                            2.f)
-                            ->show();
-                        FMODAudioEngine::sharedEngine()->playEffect("secretKey.ogg");
-                    }
+                    // amethystLabel->runAction(CCFadeIn::create(fadeAction->getDuration()));
+
+                    // bool animationEnabled = !Mod::get()->getSettingValue<bool>("disable-reward-animation");
+                    // if (animationEnabled && amethystReward > 0) {
+                    //     auto burstPos = endLayerRef->convertToNodeSpace(
+                    //         endLayerRef->m_mainLayer->convertToWorldSpace(amethystPop->getPosition()));
+                    //     auto gdRewardLayer = CBAmethystRewardLayer::findGDRewardLayer(CCDirector::sharedDirector()->getRunningScene());
+                    //     if (auto rewardLayer = CBAmethystRewardLayer::create(current - amethystReward, amethystReward, burstPos, gdRewardLayer)) {
+                    //         rewardLayer->setID("cb-amethyst-reward-layer");
+                    //         endLayerRef->addChild(rewardLayer, 100);
+                    //         FMODAudioEngine::sharedEngine()->playEffect("secretKey.ogg");
+                    //     }
+                    // } else {
+                    //     log::info("Reward animation disabled");
+                    //     Notification::create(
+                    //         fmt::format("Awarded {} amethyst", GameToolbox::pointsToString(amethystReward)),
+                    //         CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr),
+                    //         2.f)
+                    //         ->show();
+                    //     FMODAudioEngine::sharedEngine()->playEffect("secretKey.ogg");
+                    // }
                 } else if (!success && amethystReward == 0) {
                     Notification::create(
                         "Amethyst has already been claimed for this level!",

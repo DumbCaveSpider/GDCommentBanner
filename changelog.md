@@ -1,3 +1,8 @@
+## v1.0.4
+
+- Added [Currency Reward API](mod:arcticwoof.currency-reward-api) and replaced the old reward system with it
+<mod:arcticwoof.currency-reward-api>
+
 ## v1.0.3
 
 - Re-added [Badgified API](mod:dasshu.badgified) support
