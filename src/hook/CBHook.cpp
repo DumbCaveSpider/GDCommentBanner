@@ -355,7 +355,7 @@ class $modify(CBPlayLayer, PlayLayer) {
                         return;
                     }
 
-                    arcticwoof::currency::appendCurrency(CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr), current, amethystReward, true, cocos2d::ccColor3B(255, 255, 255), true);
+                    arcticwoof::currency::appendCurrency(CCSprite::createWithSpriteFrameName("CB_amethyst_002.png"_spr), CCSprite::createWithSpriteFrameName("CB_amethyst_003.png"_spr), current, amethystReward, true, cocos2d::ccColor3B(255, 255, 255), false);
 
                     // // make the amethyst reward pop when u complete the level
                     // auto amethystPop = CCSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr);
