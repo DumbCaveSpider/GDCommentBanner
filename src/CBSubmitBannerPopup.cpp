@@ -2,7 +2,7 @@
 #include "CBPreviewBanner.hpp"
 #include "CBShopLayer.hpp"
 #include <Geode/utils/web.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <dankmeme.argon/argon.hpp>
 #include "Geode/ui/General.hpp"
 #include "Geode/utils/general.hpp"
@@ -422,7 +422,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
     createQuickPopup(popupTitle.c_str(), popupMsg, "Cancel", "Submit", [this, isLimited, submissionFee](FLAlertLayer*, bool btn2) {
         if (!btn2) return;
 
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Submitting banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Submitting banner...");
         popup->show();
 
         auto name = m_nameInput->getString();
@@ -437,7 +437,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
 
         if (accountId <= 0) {
             if (popup && popup->getParent()) {
-                popup->showFailMessage("Invalid account ID.");
+                popup->setFailure("Invalid account ID.");
             }
             return;
         }
@@ -448,7 +448,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
             if (authResult.empty()) {
                 queueInMainThread([popup] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage("Authentication failed.");
+                        popup->setFailure("Authentication failed.");
                     }
                 });
                 co_return;
@@ -475,7 +475,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
             if (!attached) {
                 queueInMainThread([popup] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage("Failed to attach image file.");
+                        popup->setFailure("Failed to attach image file.");
                     }
                 });
                 co_return;
@@ -488,7 +488,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
             if (!response.ok()) {
                 queueInMainThread([popup, response] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(comment::getResponseMessage(response, "Failed to submit banner."));
+                        popup->setFailure(comment::getResponseMessage(response, "Failed to submit banner."));
                     }
                 });
                 co_return;
@@ -509,7 +509,7 @@ void CBSubmitBannerPopup::onSubmit(CCObject*) {
                 }
 
                 if (popup && popup->getParent()) {
-                    popup->showSuccessMessage("Banner submitted successfully!");
+                    popup->setSuccess("Banner submitted successfully!");
                 }
                 if (retainedSelf && retainedSelf->getParent()) {
                     retainedSelf->onClose(nullptr);
@@ -528,7 +528,7 @@ void CBSubmitBannerPopup::submitEdit() {
         return;
     }
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Updating banner image...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Updating banner image...");
     popup->show();
 
     auto name = m_nameInput->getString();
@@ -547,7 +547,7 @@ void CBSubmitBannerPopup::submitEdit() {
         if (authToken.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -576,7 +576,7 @@ void CBSubmitBannerPopup::submitEdit() {
         if (!attached) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Failed to attach image file.");
+                    popup->setFailure("Failed to attach image file.");
                 }
             });
             co_return;
@@ -588,7 +588,7 @@ void CBSubmitBannerPopup::submitEdit() {
         if (!response.ok()) {
             queueInMainThread([popup, response] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage(comment::getResponseMessage(response, "Failed to update banner image."));
+                    popup->setFailure(comment::getResponseMessage(response, "Failed to update banner image."));
                 }
             });
             co_return;
@@ -610,7 +610,7 @@ void CBSubmitBannerPopup::submitEdit() {
                 shop->refreshBanners();
             }
             if (popup && popup->getParent()) {
-                popup->showSuccessMessage(message);
+                popup->setSuccess(message);
             }
             if (retainedSelf->m_onEditSuccess) retainedSelf->m_onEditSuccess();
             if (retainedSelf->getParent()) {

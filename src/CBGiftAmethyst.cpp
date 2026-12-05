@@ -2,7 +2,7 @@
 #include "CBShopLayer.hpp"
 #include "ccTypes.h"
 #include "include/CBConstant.hpp"
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/binding/GameManager.hpp>
 #include <cue/PlayerIcon.hpp>
 #include <Geode/ui/NineSlice.hpp>
@@ -316,7 +316,7 @@ void CBGiftAmethyst::sendGift(int amount) {
     auto accountId = argon::getGameAccountData().accountId;
     if (accountId <= 0) return;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Sending gift...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Sending gift...");
     popup->show();
 
     Ref<CBGiftAmethyst> self = this;
@@ -325,7 +325,7 @@ void CBGiftAmethyst::sendGift(int amount) {
         auto authToken = co_await comment::argonToken();
         if (authToken.empty()) {
             queueInMainThread([popup] {
-                if (popup && popup->getParent()) popup->showFailMessage("Authentication failed.");
+                if (popup && popup->getParent()) popup->setFailure("Authentication failed.");
             });
             co_return;
         }
@@ -338,7 +338,7 @@ void CBGiftAmethyst::sendGift(int amount) {
         if (!response.ok()) {
             auto error = comment::getResponseMessage(response, "Failed to gift amethysts.");
             queueInMainThread([popup, error] {
-                if (popup && popup->getParent()) popup->showFailMessage(error);
+                if (popup && popup->getParent()) popup->setFailure(error);
             });
             co_return;
         }
@@ -350,7 +350,7 @@ void CBGiftAmethyst::sendGift(int amount) {
         queueInMainThread([self, popup, newBalance, message] {
             Mod::get()->setSavedValue("amethyst", newBalance);
             if (auto shop = CBShopLayer::getInstance()) shop->updateAmethystLabel(newBalance);
-            if (popup && popup->getParent()) popup->showSuccessMessage(message);
+            if (popup && popup->getParent()) popup->setSuccess(message);
             if (self->getParent()) self->onClose(nullptr);
         });
         co_return;

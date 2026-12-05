@@ -1,7 +1,7 @@
 #include <Geode/Enums.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/binding/CCCounterLabel.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/ui/Button.hpp>
 #include "CBShopLayer.hpp"
 #include <Geode/ui/Label.hpp>
@@ -808,14 +808,14 @@ bool CBShopLayer::init() {
     // auto authButton = Button::createWithNode(
     //     CircleButtonSprite::createWithSpriteFrameName("CB_amethyst_001.png"_spr, 1.f, CircleBaseColor::DarkPurple, CircleBaseSize::Small),
     //     [](Button* button) {
-    //         Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Checking permissions...");
+    //         Ref<ProcessPopup> popup = ProcessPopup::create("Checking permissions...");
     //         popup->show();
 
     //         auto accountData = argon::getGameAccountData();
     //         auto accountId = accountData.accountId;
 
     //         if (accountId <= 0) {
-    //             popup->showFailMessage("Invalid account ID.");
+    //             popup->setFailure("Invalid account ID.");
     //             return;
     //         }
 
@@ -823,7 +823,7 @@ bool CBShopLayer::init() {
     //             auto authResult = co_await comment::argonToken();
     //             if (authResult.empty()) {
     //                 queueInMainThread([popup] {
-    //                     popup->showFailMessage("Authentication failed.");
+    //                     popup->setFailure("Authentication failed.");
     //                 });
     //                 co_return;
     //             }
@@ -835,7 +835,7 @@ bool CBShopLayer::init() {
     //             auto response = co_await req.get(url);
     //             if (!response.ok()) {
     //                 queueInMainThread([popup] {
-    //                     popup->showFailMessage("Failed to fetch user info.");
+    //                     popup->setFailure("Failed to fetch user info.");
     //                 });
     //                 co_return;
     //             }
@@ -843,7 +843,7 @@ bool CBShopLayer::init() {
     //             auto jsonRes = response.json();
     //             if (jsonRes.isErr()) {
     //                 queueInMainThread([popup] {
-    //                     popup->showFailMessage("Invalid response from server.");
+    //                     popup->setFailure("Invalid response from server.");
     //                 });
     //                 co_return;
     //             }
@@ -863,7 +863,7 @@ bool CBShopLayer::init() {
     //                         adminPopup->show();
     //                     }
     //                 } else {
-    //                     popup->showFailMessage("You do not have staff permissions.");
+    //                     popup->setFailure("You do not have staff permissions.");
     //                 }
     //             });
     //             co_return;

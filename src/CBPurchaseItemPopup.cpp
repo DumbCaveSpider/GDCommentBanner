@@ -4,7 +4,7 @@
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/MDTextArea.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/utils/web.hpp>
 #include <dankmeme.argon/argon.hpp>
 #include "include/CBConstant.hpp"
@@ -106,7 +106,7 @@ void CBPurchaseItemPopup::buyBanner() {
             return;
         }
 
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Purchasing banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Purchasing banner...");
         if (popup) {
             popup->show();
         }
@@ -117,7 +117,7 @@ void CBPurchaseItemPopup::buyBanner() {
             if (authResult.empty()) {
                 queueInMainThread([popup] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage("Authentication failed.");
+                        popup->setFailure("Authentication failed.");
                     } else {
                         Notification::create("Authentication failed.", NotificationIcon::Error)->show();
                     }
@@ -135,7 +135,7 @@ void CBPurchaseItemPopup::buyBanner() {
             if (!response.ok()) {
                 queueInMainThread([popup, response] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(comment::getResponseMessage(response, "Failed to purchase banner."));
+                        popup->setFailure(comment::getResponseMessage(response, "Failed to purchase banner."));
                     } else {
                         Notification::create(comment::getResponseMessage(response, "Failed to purchase banner."), NotificationIcon::Error)->show();
                     }
@@ -156,7 +156,7 @@ void CBPurchaseItemPopup::buyBanner() {
                 auto message = json["message"].asString().unwrapOr("Purchase failed.");
                 queueInMainThread([popup, message = std::move(message)] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(message);
+                        popup->setFailure(message);
                     } else {
                         Notification::create(message, NotificationIcon::Error)->show();
                     }
@@ -187,7 +187,7 @@ void CBPurchaseItemPopup::buyBanner() {
 
             queueInMainThread([popup, itemPopup, latestAmethyst] {
                 if (popup && popup->getParent()) {
-                    popup->showSuccessMessage("Banner purchased successfully");
+                    popup->setSuccess("Banner purchased successfully");
                 }
                 if (auto shop = CBShopLayer::getInstance()) {
                     if (latestAmethyst >= 0) {

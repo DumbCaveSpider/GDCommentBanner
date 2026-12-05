@@ -1,6 +1,6 @@
 #include "CBSupporterPopup.hpp"
 #include <Geode/utils/web.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <dankmeme.argon/argon.hpp>
 #include "Geode/ui/General.hpp"
 #include <Geode/ui/MDPopup.hpp>
@@ -133,7 +133,7 @@ void CBSupporterPopup::onSubmit(CCObject*) {
         return;
     }
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Linking membership...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Linking membership...");
     popup->show();
 
     Ref<CBSupporterPopup> retainedSelf = this;
@@ -144,7 +144,7 @@ void CBSupporterPopup::onSubmit(CCObject*) {
         if (authToken.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -161,7 +161,7 @@ void CBSupporterPopup::onSubmit(CCObject*) {
             std::string errorStr = comment::getResponseMessage(response, "Failed to link membership.");
             queueInMainThread([popup, errorStr] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage(errorStr);
+                    popup->setFailure(errorStr);
                 }
             });
             co_return;
@@ -180,9 +180,9 @@ void CBSupporterPopup::onSubmit(CCObject*) {
             retainedSelf->updateStatusLabel(isSupporter);
             if (popup && popup->getParent()) {
                 if (isSupporter) {
-                    popup->showSuccessMessage(message);
+                    popup->setSuccess(message);
                 } else {
-                    popup->showFailMessage(message);
+                    popup->setFailure(message);
                 }
             }
             if (isSupporter && retainedSelf->getParent()) {

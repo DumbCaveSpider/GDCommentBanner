@@ -7,7 +7,7 @@
 #include "Geode/ui/Layout.hpp"
 #include "include/CBConstant.hpp"
 #include <Geode/ui/Button.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/binding/SetTextPopup.hpp>
 #include "CBManageUserPopup.hpp"
 #include "CBUserCell.hpp"
@@ -140,14 +140,14 @@ void CBAdminPanelLayer::processPendingBanner(int id, bool approve, const std::st
     std::string actionStr = approve ? "Approving banner..." : "Rejecting banner...";
     std::string endpoint = approve ? "/approveBanner" : "/rejectBanner";
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, actionStr);
+    Ref<ProcessPopup> popup = ProcessPopup::create(actionStr);
     popup->show();
     Ref<CBAdminPanelLayer> retainedSelf = this;
     arc::spawn([retainedSelf, id, accountId, endpoint, reason, approve, popup]() -> arc::Future<> {
         auto authToken = co_await comment::argonToken();
         if (authToken.empty()) {
             queueInMainThread([popup] {
-                if (popup && popup->getParent()) popup->showFailMessage("Authentication failed.");
+                if (popup && popup->getParent()) popup->setFailure("Authentication failed.");
             });
             co_return;
         }
@@ -162,9 +162,9 @@ void CBAdminPanelLayer::processPendingBanner(int id, bool approve, const std::st
         queueInMainThread([retainedSelf, popup, ok, approve] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage(approve ? "Banner approved!" : "Banner rejected!");
+                    popup->setSuccess(approve ? "Banner approved!" : "Banner rejected!");
                 } else {
-                    popup->showFailMessage(approve ? "Failed to approve banner." : "Failed to reject banner.");
+                    popup->setFailure(approve ? "Failed to approve banner." : "Failed to reject banner.");
                 }
             }
             if (ok && retainedSelf && retainedSelf->getParent()) {

@@ -2,6 +2,7 @@
 
 - Added [Currency Reward API](mod:arcticwoof.currency-reward-api) and replaced the old reward system with it
 <mod:arcticwoof.currency-reward-api>
+- Replaced `UploadActionPopup` with `geode::ProcessPopup`
 
 ## v1.0.3
 

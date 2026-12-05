@@ -1,7 +1,7 @@
 #include "CBManageUserPopup.hpp"
 #include "CBBannerCell.hpp"
 #include <dankmeme.argon/argon.hpp>
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/binding/ProfilePage.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 #include <Geode/ui/Button.hpp>
@@ -120,7 +120,7 @@ void CBManageUserPopup::onUpdateAmethyst(CCObject*) {
 
     auto adminId = argon::getGameAccountData().accountId;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Updating amethyst...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Updating amethyst...");
     popup->show();
 
     Ref<CBManageUserPopup> retainedSelf = this;
@@ -129,7 +129,7 @@ void CBManageUserPopup::onUpdateAmethyst(CCObject*) {
         if (authResult.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -149,9 +149,9 @@ void CBManageUserPopup::onUpdateAmethyst(CCObject*) {
         queueInMainThread([popup, ok] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("Amethyst updated!");
+                    popup->setSuccess("Amethyst updated!");
                 } else {
-                    popup->showFailMessage("Failed to update amethyst.");
+                    popup->setFailure("Failed to update amethyst.");
                 }
             }
         });
@@ -164,7 +164,7 @@ void CBManageUserPopup::onToggleStaff(CCObject* sender) {
 
     auto adminId = argon::getGameAccountData().accountId;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Toggling staff...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Toggling staff...");
     popup->show();
 
     Ref<CBManageUserPopup> retainedSelf = this;
@@ -173,7 +173,7 @@ void CBManageUserPopup::onToggleStaff(CCObject* sender) {
         if (authResult.empty()) {
             queueInMainThread([popup, toggler] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
                 if (toggler) {
                     toggler->toggle();  // revert, without firing the callback
@@ -195,9 +195,9 @@ void CBManageUserPopup::onToggleStaff(CCObject* sender) {
         queueInMainThread([retainedSelf, popup, ok, toggler] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("Staff status toggled!");
+                    popup->setSuccess("Staff status toggled!");
                 } else {
-                    popup->showFailMessage("Failed to toggle staff status.");
+                    popup->setFailure("Failed to toggle staff status.");
                 }
             }
             if (ok) {
@@ -219,7 +219,7 @@ void CBManageUserPopup::onTempBan(CCObject*) {
 
     auto adminId = argon::getGameAccountData().accountId;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Banning user...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Banning user...");
     popup->show();
 
     Ref<CBManageUserPopup> retainedSelf = this;
@@ -228,7 +228,7 @@ void CBManageUserPopup::onTempBan(CCObject*) {
         if (authResult.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -248,9 +248,9 @@ void CBManageUserPopup::onTempBan(CCObject*) {
         queueInMainThread([popup, ok] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("User temp banned!");
+                    popup->setSuccess("User temp banned!");
                 } else {
-                    popup->showFailMessage("Failed to ban user.");
+                    popup->setFailure("Failed to ban user.");
                 }
             }
         });
@@ -338,7 +338,7 @@ void CBManageUserPopup::createBannerCell(matjson::Value const& banner) {
 }
 
 void CBManageUserPopup::deleteBanner(int bannerId) {
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Deleting Banner...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Deleting Banner...");
     popup->show();
 
     Ref<CBManageUserPopup> retainedSelf = this;
@@ -348,7 +348,7 @@ void CBManageUserPopup::deleteBanner(int bannerId) {
         if (authResult.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -367,9 +367,9 @@ void CBManageUserPopup::deleteBanner(int bannerId) {
         queueInMainThread([retainedSelf, popup, ok] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("Banner deleted!");
+                    popup->setSuccess("Banner deleted!");
                 } else {
-                    popup->showFailMessage("Failed to delete banner.");
+                    popup->setFailure("Failed to delete banner.");
                 }
             }
             if (ok && retainedSelf && retainedSelf->getParent()) {
@@ -381,7 +381,7 @@ void CBManageUserPopup::deleteBanner(int bannerId) {
 }
 
 void CBManageUserPopup::updateBannerDetails(int bannerId, std::string name, std::string description, int price) {
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Updating Banner...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Updating Banner...");
     popup->show();
 
     Ref<CBManageUserPopup> retainedSelf = this;
@@ -391,7 +391,7 @@ void CBManageUserPopup::updateBannerDetails(int bannerId, std::string name, std:
         if (authResult.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -413,9 +413,9 @@ void CBManageUserPopup::updateBannerDetails(int bannerId, std::string name, std:
         queueInMainThread([retainedSelf, popup, ok] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("Banner updated!");
+                    popup->setSuccess("Banner updated!");
                 } else {
-                    popup->showFailMessage("Failed to update banner.");
+                    popup->setFailure("Failed to update banner.");
                 }
             }
         });

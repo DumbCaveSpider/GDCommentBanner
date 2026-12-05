@@ -4,7 +4,7 @@
 #include <Geode/utils/web.hpp>
 #include <dankmeme.argon/argon.hpp>
 #include "Geode/ui/General.hpp"
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include "include/CBConstant.hpp"
 
 CBEditBannerPopup* CBEditBannerPopup::create(CBEditBannerData data, std::function<void()> onSuccess) {
@@ -136,7 +136,7 @@ void CBEditBannerPopup::deleteBanner() {
         return;
     }
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Deleting banner...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Deleting banner...");
     popup->show();
 
     Ref<CBEditBannerPopup> retainedSelf = this;
@@ -147,7 +147,7 @@ void CBEditBannerPopup::deleteBanner() {
         if (authToken.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Failed to retrieve auth token");
+                    popup->setFailure("Failed to retrieve auth token");
                 }
             });
             co_return;
@@ -163,7 +163,7 @@ void CBEditBannerPopup::deleteBanner() {
             std::string errorStr = comment::getResponseMessage(response, "Failed to delete banner.");
             queueInMainThread([popup, errorStr] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage(errorStr);
+                    popup->setFailure(errorStr);
                 }
             });
             co_return;
@@ -190,7 +190,7 @@ void CBEditBannerPopup::deleteBanner() {
                 shop->refreshBanners();
             }
             if (popup && popup->getParent()) {
-                popup->showSuccessMessage("Banner deleted.");
+                popup->setSuccess("Banner deleted.");
             }
             if (retainedSelf->m_onSuccess) retainedSelf->m_onSuccess();
             if (retainedSelf->getParent()) {
@@ -258,7 +258,7 @@ void CBEditBannerPopup::submitEdit(std::string name, std::string desc, int price
         return;
     }
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Saving banner...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Saving banner...");
     popup->show();
 
     Ref<CBEditBannerPopup> retainedSelf = this;
@@ -270,7 +270,7 @@ void CBEditBannerPopup::submitEdit(std::string name, std::string desc, int price
         if (authToken.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Failed to retrieve auth token");
+                    popup->setFailure("Failed to retrieve auth token");
                 }
             });
             co_return;
@@ -295,7 +295,7 @@ void CBEditBannerPopup::submitEdit(std::string name, std::string desc, int price
             std::string errorStr = comment::getResponseMessage(response, "Failed to update banner.");
             queueInMainThread([popup, errorStr] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage(errorStr);
+                    popup->setFailure(errorStr);
                 }
             });
             co_return;
@@ -315,7 +315,7 @@ void CBEditBannerPopup::submitEdit(std::string name, std::string desc, int price
                 }
             }
             if (popup && popup->getParent()) {
-                popup->showSuccessMessage("Banner updated successfully!");
+                popup->setSuccess("Banner updated successfully!");
             }
             if (retainedSelf->m_onSuccess) retainedSelf->m_onSuccess();
             if (retainedSelf->getParent()) {

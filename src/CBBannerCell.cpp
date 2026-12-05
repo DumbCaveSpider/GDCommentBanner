@@ -7,7 +7,7 @@
 #include "include/CBConstant.hpp"
 #include "include/CBCommentPreview.hpp"
 #include "CBShopLayer.hpp"
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/utils/web.hpp>
@@ -626,7 +626,7 @@ void CBBannerCell::toggleFeatured(Button* button) {
 void CBBannerCell::setFeatured(Button* button, bool newState) {
     auto accountId = argon::getGameAccountData().accountId;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, newState ? "Featuring banner..." : "Unfeaturing banner...");
+    Ref<ProcessPopup> popup = ProcessPopup::create(newState ? "Featuring banner..." : "Unfeaturing banner...");
     popup->show();
 
     Ref<CBBannerCell> self = this;
@@ -636,7 +636,7 @@ void CBBannerCell::setFeatured(Button* button, bool newState) {
         auto authToken = co_await comment::argonToken();
         if (authToken.empty()) {
             queueInMainThread([popup] {
-                if (popup && popup->getParent()) popup->showFailMessage("Authentication failed.");
+                if (popup && popup->getParent()) popup->setFailure("Authentication failed.");
             });
             co_return;
         }
@@ -649,7 +649,7 @@ void CBBannerCell::setFeatured(Button* button, bool newState) {
         if (!response.ok()) {
             auto error = comment::getResponseMessage(response, "Failed to update banner.");
             queueInMainThread([popup, error] {
-                if (popup && popup->getParent()) popup->showFailMessage(error);
+                if (popup && popup->getParent()) popup->setFailure(error);
             });
             co_return;
         }
@@ -663,7 +663,7 @@ void CBBannerCell::setFeatured(Button* button, bool newState) {
             btn->setScale(scale);
             if (self->m_options.onFeaturedChanged) self->m_options.onFeaturedChanged(bannerId, newState);
             if (popup && popup->getParent()) {
-                popup->showSuccessMessage(newState ? "Banner featured!" : "Banner unfeatured.");
+                popup->setSuccess(newState ? "Banner featured!" : "Banner unfeatured.");
             }
         });
         co_return;
@@ -691,7 +691,7 @@ void CBBannerCell::applyBanner() {
     Ref<CBBannerCell> retainedSelf = this;
     queueInMainThread([retainedSelf]() {
         auto accountId = argon::getGameAccountData().accountId;
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Equipping banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Equipping banner...");
         if (popup) {
             popup->show();
         }
@@ -722,7 +722,7 @@ void CBBannerCell::applyBanner() {
                     log::warn("equipBanner failed: {}", response.errorMessage());
                     queueInMainThread([popup, error = response.errorMessage()] {
                         if (popup && popup->getParent()) {
-                            popup->showFailMessage(fmt::format("Equip failed: {}", error));
+                            popup->setFailure(fmt::format("Equip failed: {}", error));
                         }
                     });
                     co_return;
@@ -730,7 +730,7 @@ void CBBannerCell::applyBanner() {
 
                 queueInMainThread([retainedSelf, popup] {
                     if (popup && popup->getParent()) {
-                        popup->showSuccessMessage("Banner equipped successfully");
+                        popup->setSuccess("Banner equipped successfully");
                     }
                     Mod::get()->setSavedValue("equipped-banner", retainedSelf->m_banner.id);
                     int myAccountId = GJAccountManager::sharedState()->m_accountID;
@@ -758,7 +758,7 @@ void CBBannerCell::unequipBanner() {
     Ref<CBBannerCell> retainedSelf = this;
     queueInMainThread([retainedSelf]() {
         auto accountId = argon::getGameAccountData().accountId;
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Unequipping banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Unequipping banner...");
         if (popup) {
             popup->show();
         }
@@ -781,7 +781,7 @@ void CBBannerCell::unequipBanner() {
                 log::warn("unequipBanner failed: {}", response.errorMessage());
                 queueInMainThread([popup, error = response.errorMessage()] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(fmt::format("Unequip failed: {}", error));
+                        popup->setFailure(fmt::format("Unequip failed: {}", error));
                     }
                 });
                 co_return;
@@ -789,7 +789,7 @@ void CBBannerCell::unequipBanner() {
 
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showSuccessMessage("Banner unequipped successfully");
+                    popup->setSuccess("Banner unequipped successfully");
                 }
                 Mod::get()->setSavedValue("equipped-banner", -1);
                 int myAccountId = GJAccountManager::sharedState()->m_accountID;
@@ -815,7 +815,7 @@ void CBBannerCell::purchaseBanner() {
     Ref<CBBannerCell> retainedSelf = this;
     queueInMainThread([retainedSelf]() {
         auto accountId = argon::getGameAccountData().accountId;
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Equipping banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Equipping banner...");
         if (popup) {
             popup->show();
         }
@@ -850,7 +850,7 @@ void CBBannerCell::purchaseBanner() {
                     log::warn("equipBanner failed: {}", response.errorMessage());
                     queueInMainThread([popup, error = response.errorMessage()] {
                         if (popup && popup->getParent()) {
-                            popup->showFailMessage(fmt::format("Equip failed: {}", error));
+                            popup->setFailure(fmt::format("Equip failed: {}", error));
                         }
                     });
                     co_return;
@@ -861,7 +861,7 @@ void CBBannerCell::purchaseBanner() {
                 }
                 queueInMainThread([retainedSelf, popup] {
                     if (popup && popup->getParent()) {
-                        popup->showSuccessMessage("Banner equipped successfully");
+                        popup->setSuccess("Banner equipped successfully");
                     }
                     if (auto shop = CBShopLayer::getInstance()) {
                         shop->setEquippedBannerId(retainedSelf->m_banner.id);

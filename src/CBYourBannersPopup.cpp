@@ -442,7 +442,7 @@ void CBYourBannersPopup::onEquip(CCObject* sender) {
     Ref<CBYourBannersPopup> retainedSelf = this;
     queueInMainThread([retainedSelf, id]() {
         auto accountId = argon::getGameAccountData().accountId;
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Equipping banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Equipping banner...");
         if (popup) {
             popup->show();
         }
@@ -453,7 +453,7 @@ void CBYourBannersPopup::onEquip(CCObject* sender) {
                 log::warn("argon failed");
                 queueInMainThread([popup] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage("Authentication failed.");
+                        popup->setFailure("Authentication failed.");
                     }
                 });
                 co_return;
@@ -471,7 +471,7 @@ void CBYourBannersPopup::onEquip(CCObject* sender) {
                 log::warn("equipBanner failed: {}", response.errorMessage());
                 queueInMainThread([popup, error = response.errorMessage()] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(fmt::format("Equip failed: {}", error));
+                        popup->setFailure(fmt::format("Equip failed: {}", error));
                     }
                 });
                 co_return;
@@ -479,7 +479,7 @@ void CBYourBannersPopup::onEquip(CCObject* sender) {
 
             queueInMainThread([retainedSelf, popup, id] {
                 if (popup && popup->getParent()) {
-                    popup->showSuccessMessage("Banner equipped successfully");
+                    popup->setSuccess("Banner equipped successfully");
                 }
                 if (auto shop = CBShopLayer::getInstance()) {
                     shop->setEquippedBannerId(id);
@@ -499,7 +499,7 @@ void CBYourBannersPopup::onUnequip(CCObject* sender) {
     Ref<CBYourBannersPopup> retainedSelf = this;
     queueInMainThread([retainedSelf, id]() {
         auto accountId = argon::getGameAccountData().accountId;
-        Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Unequipping banner...");
+        Ref<ProcessPopup> popup = ProcessPopup::create("Unequipping banner...");
         if (popup) {
             popup->show();
         }
@@ -510,7 +510,7 @@ void CBYourBannersPopup::onUnequip(CCObject* sender) {
                 log::warn("argon failed");
                 queueInMainThread([popup] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage("Authentication failed.");
+                        popup->setFailure("Authentication failed.");
                     }
                 });
                 co_return;
@@ -527,7 +527,7 @@ void CBYourBannersPopup::onUnequip(CCObject* sender) {
                 log::warn("unequipBanner failed: {}", response.errorMessage());
                 queueInMainThread([popup, error = response.errorMessage()] {
                     if (popup && popup->getParent()) {
-                        popup->showFailMessage(fmt::format("Unequip failed: {}", error));
+                        popup->setFailure(fmt::format("Unequip failed: {}", error));
                     }
                 });
                 co_return;
@@ -535,7 +535,7 @@ void CBYourBannersPopup::onUnequip(CCObject* sender) {
 
             queueInMainThread([retainedSelf, popup] {
                 if (popup && popup->getParent()) {
-                    popup->showSuccessMessage("Banner unequipped successfully");
+                    popup->setSuccess("Banner unequipped successfully");
                 }
                 if (auto shop = CBShopLayer::getInstance()) {
                     shop->setEquippedBannerId(-1);

@@ -2,7 +2,7 @@
 #include <dankmeme.argon/argon.hpp>
 #include "Geode/ui/General.hpp"
 #include "include/CBConstant.hpp"
-#include <Geode/binding/UploadActionPopup.hpp>
+#include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/utils/web.hpp>
 
 CBAdminBannerManagePopup* CBAdminBannerManagePopup::create(matjson::Value const& bannerData) {
@@ -119,7 +119,7 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
     auto accountId = argon::getGameAccountData().accountId;
     Ref<CBAdminBannerManagePopup> retainedSelf = this;
 
-    Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Saving changes...");
+    Ref<ProcessPopup> popup = ProcessPopup::create("Saving changes...");
     popup->show();
 
     arc::spawn([retainedSelf, bannerId, accountId, newName, newDesc, newPrice, hasAmount, newAmount, popup]() -> arc::Future<> {
@@ -127,7 +127,7 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
         if (authResult.empty()) {
             queueInMainThread([popup] {
                 if (popup && popup->getParent()) {
-                    popup->showFailMessage("Authentication failed.");
+                    popup->setFailure("Authentication failed.");
                 }
             });
             co_return;
@@ -153,9 +153,9 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
         queueInMainThread([retainedSelf, popup, ok] {
             if (popup && popup->getParent()) {
                 if (ok) {
-                    popup->showSuccessMessage("Banner updated!");
+                    popup->setSuccess("Banner updated!");
                 } else {
-                    popup->showFailMessage("Failed to update banner.");
+                    popup->setFailure("Failed to update banner.");
                 }
             }
             if (ok && retainedSelf && retainedSelf->getParent()) {
@@ -173,7 +173,7 @@ void CBAdminBannerManagePopup::onDelete(CCObject*) {
             auto accountId = argon::getGameAccountData().accountId;
             Ref<CBAdminBannerManagePopup> retainedSelf = this;
 
-            Ref<UploadActionPopup> popup = UploadActionPopup::create(nullptr, "Deleting banner...");
+            Ref<ProcessPopup> popup = ProcessPopup::create("Deleting banner...");
             popup->show();
 
             arc::spawn([retainedSelf, bannerId, accountId, popup]() -> arc::Future<> {
@@ -181,7 +181,7 @@ void CBAdminBannerManagePopup::onDelete(CCObject*) {
                 if (authResult.empty()) {
                     queueInMainThread([popup] {
                         if (popup && popup->getParent()) {
-                            popup->showFailMessage("Authentication failed.");
+                            popup->setFailure("Authentication failed.");
                         }
                     });
                     co_return;
@@ -200,9 +200,9 @@ void CBAdminBannerManagePopup::onDelete(CCObject*) {
                 queueInMainThread([retainedSelf, popup, ok] {
                     if (popup && popup->getParent()) {
                         if (ok) {
-                            popup->showSuccessMessage("Banner deleted!");
+                            popup->setSuccess("Banner deleted!");
                         } else {
-                            popup->showFailMessage("Failed to delete banner.");
+                            popup->setFailure("Failed to delete banner.");
                         }
                     }
                     if (ok && retainedSelf && retainedSelf->getParent()) {
