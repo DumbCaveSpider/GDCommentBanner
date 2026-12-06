@@ -15,6 +15,8 @@ class CBAdminPanelLayer : public Popup, public SetTextPopupDelegate {
 public:
     static CBAdminPanelLayer* create();
     void processPendingBanner(int id, bool approve, const std::string& reason);
+    int getUserRole() const { return m_userRole; } // 0 = All, 1 = Members, 2 = Supporter, 3 = Staff, 4 = Admin
+    void setUserRole(int role);
 private:
     bool init() override;
 
@@ -50,5 +52,8 @@ private:
     Label* m_pageLabel = nullptr;
     Button* m_nextBtn = nullptr;
     Button* m_prevBtn = nullptr;
+    Button* m_sortBtn = nullptr;
+    int m_userRole = 0;
+    std::string m_userQuery;
     CCMenu* m_paginationMenu = nullptr;
 };

@@ -4,7 +4,7 @@
 #include <Geode/ui/Toggler.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <Geode/binding/CCCounterLabel.hpp>
+#include "CBCounterLabel.hpp"
 #include <cue/LoadingCircle.hpp>
 #include <cue/PlayerIcon.hpp>
 
@@ -38,7 +38,7 @@ private:
         cue::PlayerIcon* player = nullptr;
         Label* nameLabel = nullptr;
         CCNode* balanceRow = nullptr;
-        CCCounterLabel* balanceLabel = nullptr;
+        CBCounterLabel* balanceLabel = nullptr;
         int balance = 0;
     };
     Column createColumn();

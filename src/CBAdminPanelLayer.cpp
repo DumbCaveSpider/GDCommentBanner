@@ -21,6 +21,8 @@
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
 #include "CBPendingBannerReasonPopup.hpp"
+#include "CBAdminSortUser.hpp"
+#include <array>
 
 using namespace geode::prelude;
 
@@ -78,15 +80,21 @@ bool CBAdminPanelLayer::init() {
     m_mainLayer->addChildAtPosition(tabMenu, Anchor::Top, {0.f, -50.f}, false);
     tabMenu->updateLayout();
 
-    auto filterMenu = CCMenu::create();
     m_filterBtn = Button::createWithSpriteFrameName("gj_findBtn_001.png", [this](Button*) {
-            auto popup = SetTextPopup::create("", (m_currentTab == Tab::Users) ? "AccountID or Username" : "Banner Name, User, or ID", 32, (m_currentTab == Tab::Users) ? "Search Users" : "Search Banners", "Search", true, 60, false, 0, 0);
-            popup->m_delegate = this;
-            popup->show();
-        });
+        auto popup = SetTextPopup::create("", (m_currentTab == Tab::Users) ? "AccountID or Username" : "Banner Name, User, or ID", 32, (m_currentTab == Tab::Users) ? "Search Users" : "Search Banners", "Search", true, 60, false, 0, 0);
+        popup->m_delegate = this;
+        popup->show();
+    });
     m_filterBtn->setVisible(false);
-    filterMenu->addChild(m_filterBtn);
-    m_mainLayer->addChildAtPosition(filterMenu, Anchor::TopRight, {-25.f, -25.f});
+    m_buttonMenu->addChildAtPosition(m_filterBtn, Anchor::TopRight, {25.f, -55.f});
+
+    m_sortBtn = Button::createWithNode(EditorButtonSprite::createWithSpriteFrameName(
+                                           "GJ_filterIcon_001.png", 1.0f, EditorBaseColor::Gray),
+        [this](Button*) {
+            if (auto popup = CBAdminSortUser::create(this)) popup->show();
+        });
+    m_sortBtn->setVisible(false);
+    m_buttonMenu->addChildAtPosition(m_sortBtn, Anchor::TopRight, {25.f, -15.f});
 
     m_paginationMenu = CCMenu::create();
     m_paginationMenu->setLayout(RowLayout::create()->setGap(425.f));
@@ -118,6 +126,7 @@ void CBAdminPanelLayer::onTabPending(CCObject*) {
     if (m_currentTab == Tab::Pending) return;
     m_currentTab = Tab::Pending;
     m_filterBtn->setVisible(false);
+    m_sortBtn->setVisible(false);
     fetchPendingBanners();
 }
 
@@ -125,6 +134,7 @@ void CBAdminPanelLayer::onTabUsers(CCObject*) {
     if (m_currentTab == Tab::Users) return;
     m_currentTab = Tab::Users;
     m_filterBtn->setVisible(true);
+    m_sortBtn->setVisible(true);
     fetchUsers();
 }
 
@@ -132,6 +142,7 @@ void CBAdminPanelLayer::onTabBanners(CCObject*) {
     if (m_currentTab == Tab::Banners) return;
     m_currentTab = Tab::Banners;
     m_filterBtn->setVisible(true);
+    m_sortBtn->setVisible(false);
     fetchBanners();
 }
 
@@ -242,7 +253,16 @@ void CBAdminPanelLayer::fetchPendingBanners() {
     });
 }
 
+void CBAdminPanelLayer::setUserRole(int role) {
+    if (m_userRole == role) return;
+    m_userRole = role;
+    if (m_currentTab == Tab::Users) fetchUsers(m_userQuery);
+}
+
 void CBAdminPanelLayer::fetchUsers(std::string query) {
+    m_userQuery = query;
+    static constexpr std::array kRoleParams = {"", "member", "supporter", "staff", "admin"};
+    std::string role = (m_userRole >= 0 && m_userRole < static_cast<int>(kRoleParams.size())) ? kRoleParams[m_userRole] : "";
     // drop the previous tab's cells while the new data loads
     m_list->clear();
     if (m_loadingCircle) m_loadingCircle->removeFromParent();
@@ -258,7 +278,7 @@ void CBAdminPanelLayer::fetchUsers(std::string query) {
     auto accountId = argon::getGameAccountData().accountId;
 
     Ref<CBAdminPanelLayer> retainedSelf = this;
-    arc::spawn([retainedSelf, accountId, query]() -> arc::Future<> {
+    arc::spawn([retainedSelf, accountId, query, role]() -> arc::Future<> {
         auto authResult = co_await comment::argonToken();
         if (authResult.empty()) {
             queueInMainThread([retainedSelf] {
@@ -277,7 +297,7 @@ void CBAdminPanelLayer::fetchUsers(std::string query) {
             encodedQuery.replace(pos, 1, "%20");
             pos += 3;
         }
-        auto url = fmt::format("{}/admin/searchUsers?accountId={}&argonToken={}&query={}", comment::baseUrl, accountId, authToken, encodedQuery);
+        auto url = fmt::format("{}/admin/searchUsers?accountId={}&argonToken={}&query={}&role={}", comment::baseUrl, accountId, authToken, encodedQuery, role);
 
         auto response = co_await req.get(url);
         if (!response.ok()) {
@@ -462,10 +482,10 @@ void CBAdminPanelLayer::renderPage() {
         //m_list->setCellColor(ccBLACK);
         for (size_t i = start; i < end; ++i) {
             auto cell = CBBannerCell::create(CBBannerItem::fromJson(jsonArray[i]), 380.f, {
-                .type = CBBannerCellType::Pending,
-                .disableCommentPreview = true,
-                .adminPanel = this,
-            });
+                                                                                              .type = CBBannerCellType::Pending,
+                                                                                              .disableCommentPreview = true,
+                                                                                              .adminPanel = this,
+                                                                                          });
             if (cell) m_list->addCell(cell);
         }
 
@@ -493,18 +513,18 @@ void CBAdminPanelLayer::renderPage() {
         for (size_t i = start; i < end; ++i) {
             auto item = jsonArray[i];
             auto cell = CBBannerCell::create(CBBannerItem::fromJson(item), 380.f, {
-                .type = CBBannerCellType::Admin,
-                .disableCommentPreview = true,
-                .adminData = item,
-                .onFeaturedChanged = [self](int bannerId, bool featured) {
-                    // keep the cached list in sync so paging doesn't show the old state
-                    for (auto& entry : self->m_currentData) {
-                        if (entry["id"].asInt().unwrapOr(0) == bannerId) {
-                            entry["isFeatured"] = featured;
-                        }
-                    }
-                },
-            });
+                                                                                      .type = CBBannerCellType::Admin,
+                                                                                      .disableCommentPreview = true,
+                                                                                      .adminData = item,
+                                                                                      .onFeaturedChanged = [self](int bannerId, bool featured) {
+                                                                                          // keep the cached list in sync so paging doesn't show the old state
+                                                                                          for (auto& entry : self->m_currentData) {
+                                                                                              if (entry["id"].asInt().unwrapOr(0) == bannerId) {
+                                                                                                  entry["isFeatured"] = featured;
+                                                                                              }
+                                                                                          }
+                                                                                      },
+                                                                                  });
             if (cell) m_list->addCell(cell);
         }
     }

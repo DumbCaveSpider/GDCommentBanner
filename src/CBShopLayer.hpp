@@ -7,6 +7,7 @@
 #include <cue/RepeatingBackground.hpp>
 #include "CBBannerCell.hpp"
 #include <Geode/ui/Label.hpp>
+#include "CBCounterLabel.hpp"
 #include <Geode/binding/SetTextPopupDelegate.hpp>
 
 using namespace geode::prelude;
@@ -52,7 +53,7 @@ private:
     // members
     Ref<CCSprite> m_background;
     Ref<cue::ListNode> m_list = nullptr;
-    Ref<CCCounterLabel> m_amethystLabel = nullptr;
+    Ref<CBCounterLabel> m_amethystLabel = nullptr;
     Ref<Label> m_earningRateLabel = nullptr;  // "+x/mo" under the amethyst counter
     int m_equippedBannerId = -1;
     Ref<cue::LoadingCircle> m_loadingCircle = nullptr;

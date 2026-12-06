@@ -20,6 +20,8 @@ protected:
 
     void onSave(cocos2d::CCObject*);
     void onDelete(cocos2d::CCObject*);
+    void submitSave(std::string const& reason);
+    void submitDelete(std::string const& reason);
 
 public:
     static CBAdminBannerManagePopup* create(matjson::Value const& bannerData);

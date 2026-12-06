@@ -3,6 +3,9 @@
 - Added [Currency Reward API](mod:arcticwoof.currency-reward-api) and replaced the old reward system with it
 <mod:arcticwoof.currency-reward-api>
 - Replaced `UploadActionPopup` with `geode::ProcessPopup`
+- Added User Filtering on the Admin Panel
+- Added Reason for changing banners/deleting banners/changing banner status on the Admin Panel
+- Added Formatted Amethyst Label in the Shop and Gift Popup
 
 ## v1.0.3
 

@@ -1,6 +1,6 @@
 #include <Geode/Enums.hpp>
 #include <Geode/Geode.hpp>
-#include <Geode/binding/CCCounterLabel.hpp>
+#include "CBCounterLabel.hpp"
 #include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/ui/Button.hpp>
 #include "CBShopLayer.hpp"
@@ -883,7 +883,7 @@ bool CBShopLayer::init() {
     }
 
     int amethystValue = Mod::get()->getSavedValue<int>("amethyst", 0);
-    m_amethystLabel = CCCounterLabel::create(amethystValue, "bigFont.fnt", FormatterType::Integer);
+    m_amethystLabel = CBCounterLabel::create(amethystValue, "bigFont.fnt");
     if (m_amethystLabel) {
         m_amethystLabel->setScale(0.6f);
         this->addChildAtPosition(m_amethystLabel, Anchor::TopRight, {-32.f, -16}, {1.f, 0.5f}, false);

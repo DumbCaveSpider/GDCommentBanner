@@ -58,7 +58,7 @@ CBGiftAmethyst::Column CBGiftAmethyst::createColumn() {
         amethyst->setScale(0.5f);
         column.balanceRow->addChild(amethyst);
     }
-    column.balanceLabel = CCCounterLabel::create(0, "bigFont.fnt", FormatterType::Integer);
+    column.balanceLabel = CBCounterLabel::create(0, "bigFont.fnt");
     column.balanceLabel->setScale(0.45f);
     column.balanceLabel->setVisible(false);  // until the balance is loaded
     column.balanceRow->addChild(column.balanceLabel);
@@ -368,7 +368,7 @@ void CBGiftAmethyst::updateBalanceRows(float) {
     m_myColumn.balanceRow->updateLayout();
     m_targetColumn.balanceRow->updateLayout();
 
-    auto done = [](CCCounterLabel* label) { return label->m_currentCount == label->m_targetCount; };
+    auto done = [](CBCounterLabel* label) { return label->isDone(); };
     if (done(m_myColumn.balanceLabel) && done(m_targetColumn.balanceLabel)) {
         this->unschedule(schedule_selector(CBGiftAmethyst::updateBalanceRows));
         m_updatingRows = false;

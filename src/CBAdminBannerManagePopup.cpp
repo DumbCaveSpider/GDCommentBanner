@@ -2,6 +2,7 @@
 #include <dankmeme.argon/argon.hpp>
 #include "Geode/ui/General.hpp"
 #include "include/CBConstant.hpp"
+#include "CBPendingBannerReasonPopup.hpp"
 #include <Geode/ui/ProcessPopup.hpp>
 #include <Geode/utils/web.hpp>
 
@@ -108,11 +109,23 @@ bool CBAdminBannerManagePopup::init(matjson::Value const& bannerData) {
 }
 
 void CBAdminBannerManagePopup::onSave(CCObject*) {
+    if (!numFromString<int>(m_priceInput->getString())) {
+        Notification::create("Invalid price.", NotificationIcon::Error)->show();
+        return;
+    }
+    Ref<CBAdminBannerManagePopup> self = this;
+    CBPendingBannerReasonPopup::create(
+        {.title = "Update Banner", .label = "Reason for Change:", .buttonText = "Save", .requireReason = true},
+        [self](std::string const& reason) { self->submitSave(reason); })
+        ->show();
+}
+
+void CBAdminBannerManagePopup::submitSave(std::string const& reason) {
     int bannerId = m_bannerData["id"].asInt().unwrapOr(0);
     std::string newName = m_nameInput->getString();
     std::string newDesc = m_descInput->getString();
     std::string priceStr = m_priceInput->getString();
-    int newPrice = numFromString<int>(priceStr).unwrap();
+    int newPrice = numFromString<int>(priceStr).unwrapOr(0);
     bool hasAmount = m_amountInput != nullptr;
     int newAmount = hasAmount ? numFromString<int>(m_amountInput->getString()).unwrapOr(0) : 0;
 
@@ -122,7 +135,7 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
     Ref<ProcessPopup> popup = ProcessPopup::create("Saving changes...");
     popup->show();
 
-    arc::spawn([retainedSelf, bannerId, accountId, newName, newDesc, newPrice, hasAmount, newAmount, popup]() -> arc::Future<> {
+    arc::spawn([retainedSelf, bannerId, accountId, newName, newDesc, newPrice, hasAmount, newAmount, reason, popup]() -> arc::Future<> {
         auto authResult = co_await comment::argonToken();
         if (authResult.empty()) {
             queueInMainThread([popup] {
@@ -141,7 +154,8 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
             {"bannerId", bannerId},
             {"price", newPrice},
             {"name", newName},
-            {"description", newDesc}
+            {"description", newDesc},
+            {"reason", reason}
         });
         if (hasAmount) {
             body["amount"] = newAmount;
@@ -167,50 +181,55 @@ void CBAdminBannerManagePopup::onSave(CCObject*) {
 }
 
 void CBAdminBannerManagePopup::onDelete(CCObject*) {
-    createQuickPopup("Delete Banner", "Are you sure you want to <cr>delete</c> this banner?", "Cancel", "Delete", [this](FLAlertLayer*, bool btn2) {
-        if (btn2) {
-            int bannerId = m_bannerData["id"].asInt().unwrapOr(0);
-            auto accountId = argon::getGameAccountData().accountId;
-            Ref<CBAdminBannerManagePopup> retainedSelf = this;
+    Ref<CBAdminBannerManagePopup> self = this;
+    CBPendingBannerReasonPopup::create(
+        {.title = "Delete Banner", .label = "Reason for Deletion:", .buttonText = "Delete", .buttonSprite = "GJ_button_06.png", .requireReason = true},
+        [self](std::string const& reason) { self->submitDelete(reason); })
+        ->show();
+}
 
-            Ref<ProcessPopup> popup = ProcessPopup::create("Deleting banner...");
-            popup->show();
+void CBAdminBannerManagePopup::submitDelete(std::string const& reason) {
+    int bannerId = m_bannerData["id"].asInt().unwrapOr(0);
+    auto accountId = argon::getGameAccountData().accountId;
+    Ref<CBAdminBannerManagePopup> retainedSelf = this;
 
-            arc::spawn([retainedSelf, bannerId, accountId, popup]() -> arc::Future<> {
-                auto authResult = co_await comment::argonToken();
-                if (authResult.empty()) {
-                    queueInMainThread([popup] {
-                        if (popup && popup->getParent()) {
-                            popup->setFailure("Authentication failed.");
-                        }
-                    });
-                    co_return;
+    Ref<ProcessPopup> popup = ProcessPopup::create("Deleting banner...");
+    popup->show();
+
+    arc::spawn([retainedSelf, bannerId, accountId, reason, popup]() -> arc::Future<> {
+        auto authResult = co_await comment::argonToken();
+        if (authResult.empty()) {
+            queueInMainThread([popup] {
+                if (popup && popup->getParent()) {
+                    popup->setFailure("Authentication failed.");
                 }
-                auto authToken = std::move(authResult);
-
-                auto req = utils::web::WebRequest();
-                auto body = matjson::makeObject({
-                    {"accountId", accountId},
-                    {"argonToken", authToken},
-                    {"bannerId", bannerId}
-                });
-                auto res = co_await req.bodyJSON(body).post(fmt::format("{}/admin/deleteBanner", comment::baseUrl));
-                bool ok = res.ok();
-
-                queueInMainThread([retainedSelf, popup, ok] {
-                    if (popup && popup->getParent()) {
-                        if (ok) {
-                            popup->setSuccess("Banner deleted!");
-                        } else {
-                            popup->setFailure("Failed to delete banner.");
-                        }
-                    }
-                    if (ok && retainedSelf && retainedSelf->getParent()) {
-                        retainedSelf->onClose(nullptr);
-                    }
-                });
-                co_return;
             });
+            co_return;
         }
+        auto authToken = std::move(authResult);
+
+        auto req = utils::web::WebRequest();
+        auto body = matjson::makeObject({
+            {"accountId", accountId},
+            {"argonToken", authToken},
+            {"bannerId", bannerId},
+            {"reason", reason}
+        });
+        auto res = co_await req.bodyJSON(body).post(fmt::format("{}/admin/deleteBanner", comment::baseUrl));
+        bool ok = res.ok();
+
+        queueInMainThread([retainedSelf, popup, ok] {
+            if (popup && popup->getParent()) {
+                if (ok) {
+                    popup->setSuccess("Banner deleted!");
+                } else {
+                    popup->setFailure("Failed to delete banner.");
+                }
+            }
+            if (ok && retainedSelf && retainedSelf->getParent()) {
+                retainedSelf->onClose(nullptr);
+            }
+        });
+        co_return;
     });
 }
