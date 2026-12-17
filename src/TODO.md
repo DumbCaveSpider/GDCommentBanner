@@ -1,0 +1,8 @@
+- add reason for banning user
+- improve anti cheat
+- add searcher
+- make searchers and admin to be the only one that can feature banners (not staff)
+- remove the "feature banners" button for staff
+- rework admin ui/popup again
+- add sorting on admin banners popup
+- add a toggle to make banners limited or not for admin panel

@@ -1,3 +1,7 @@
+## v1.0.5
+
+- Updated to [Currency Reward API](mod:arcticwoof.currency-reward-api)
+
 ## v1.0.4
 
 - Added [Currency Reward API](mod:arcticwoof.currency-reward-api) and replaced the old reward system with it
